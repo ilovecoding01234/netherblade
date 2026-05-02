@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nether Blade – Deal History</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f1923; color: #c7d5e0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; min-height: 100vh; }
+
+    .header {
+      background: #0a0e14; border-bottom: 1px solid rgba(102,192,244,.1);
+      padding: 16px 24px; display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header__logo { font-size: 16px; font-weight: 700; letter-spacing: 2px; color: #c7d5e0; }
+    .header__logo span { color: #66c0f4; }
+    .header__title { font-size: 14px; font-weight: 600; color: #8ba3b8; flex: 1; margin-left: 4px; }
+    .header__count { font-size: 11px; color: #556; background: rgba(102,192,244,.08); padding: 3px 10px; border-radius: 10px; border: 1px solid rgba(102,192,244,.1); }
+
+    .btn {
+      padding: 6px 14px; border-radius: 4px; border: 1px solid rgba(102,192,244,.15);
+      background: #0a0e14; color: #8ba3b8; font-family: inherit;
+      font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { border-color: #66c0f4; color: #66c0f4; }
+    .btn--danger:hover { border-color: #e74c3c; color: #e74c3c; }
+
+    .controls {
+      padding: 12px 24px; display: flex; gap: 10px; align-items: center;
+      border-bottom: 1px solid rgba(102,192,244,.08); background: #0f1923;
+      position: sticky; top: 57px; z-index: 9;
+    }
+    .search {
+      flex: 1; background: #0a0e14; border: 1px solid rgba(102,192,244,.15);
+      border-radius: 4px; color: #c7d5e0; font-family: inherit;
+      font-size: 11px; padding: 7px 10px; outline: none;
+    }
+    .search:focus { border-color: #66c0f4; }
+    .sort-btn { white-space: nowrap; }
+    .sort-btn.active { border-color: #66c0f4; color: #66c0f4; }
+
+    .stats {
+      padding: 10px 24px; display: flex; gap: 24px;
+      border-bottom: 1px solid rgba(102,192,244,.08);
+      background: #0a0e14;
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat__val { font-size: 15px; font-weight: 700; color: #c7d5e0; }
+    .stat__key { font-size: 9px; color: #556; text-transform: uppercase; letter-spacing: .06em; }
+
+    .table-wrap { padding: 16px 24px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: #556; padding: 0 8px 8px;
+      border-bottom: 1px solid rgba(102,192,244,.1);
+    }
+    tbody tr { border-bottom: 1px solid rgba(102,192,244,.04); transition: background 0.1s; }
+    tbody tr:hover { background: rgba(102,192,244,.03); }
+    td { padding: 8px 8px; font-size: 11px; vertical-align: middle; }
+
+    .td-name { font-weight: 600; color: #c7d5e0; max-width: 300px; }
+    .td-time { color: #556; white-space: nowrap; }
+    .td-empire { color: #e8a832; font-weight: 700; white-space: nowrap; }
+    .td-ref { color: #c7d5e0; font-weight: 600; white-space: nowrap; }
+    .td-source { font-size: 9px; color: #556; }
+    .td-pct { font-weight: 800; white-space: nowrap; }
+    .pct--fire { color: #ff6b35; }
+    .pct--good { color: #3ecf8e; }
+    .pct--ok   { color: #e8a832; }
+
+    .empty { text-align: center; padding: 60px; color: #556; }
+    .empty__icon { font-size: 40px; margin-bottom: 12px; }
+    .empty__text { font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header__logo">NETHER<span>BLADE</span></div>
+  <div class="header__title">Deal History</div>
+  <span class="header__count" id="countBadge">0 deals</span>
+  <button class="btn" id="refreshBtn">↻ Refresh</button>
+  <button class="btn btn--danger" id="clearBtn">Clear history</button>
+</div>
+
+<div class="controls">
+  <input class="search" id="searchInput" placeholder="Search item name…" />
+  <button class="btn sort-btn active" id="sortTime">Latest first</button>
+  <button class="btn sort-btn" id="sortPct">Best deal first</button>
+</div>
+
+<div class="stats" id="statsBar" style="display:none">
+  <div class="stat"><div class="stat__val" id="statTotal">0</div><div class="stat__key">Total deals</div></div>
+  <div class="stat"><div class="stat__val" id="statAvg">0%</div><div class="stat__key">Avg discount</div></div>
+  <div class="stat"><div class="stat__val" id="statBest">0%</div><div class="stat__key">Best deal</div></div>
+  <div class="stat"><div class="stat__val" id="statToday">0</div><div class="stat__key">Today</div></div>
+</div>
+
+<div class="table-wrap">
+  <table id="historyTable">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Time</th>
+        <th>Empire</th>
+        <th>Ref price</th>
+        <th>Source</th>
+        <th>Discount</th>
+      </tr>
+    </thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+  <div class="empty" id="emptyState">
+    <div class="empty__icon">📭</div>
+    <div class="empty__text">No deals recorded yet.<br>Start scanning on CSGOEmpire!</div>
+  </div>
+</div>
+
+<script src="history.js"></script>
+</body>
+</html>

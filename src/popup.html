@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nether Blade Scanner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 340px; background: #0f1923; color: #c7d5e0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
+    .header { padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(102,192,244,.1); }
+    .header__logo { font-size: 16px; font-weight: 700; letter-spacing: 2px; color: #c7d5e0; }
+    .header__logo span { color: #66c0f4; }
+    .header__sub { font-size: 10px; color: #556; margin-left: auto; }
+    .tabs { display: flex; padding: 0 18px; border-bottom: 1px solid rgba(102,192,244,.08); }
+    .tab { flex: 1; text-align: center; padding: 9px 4px; font-size: 11px; font-weight: 600; color: #556; cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; letter-spacing: .03em; }
+    .tab:hover { color: #8ba3b8; }
+    .tab.active { color: #66c0f4; border-bottom-color: #66c0f4; }
+    .tab-content { display: none; padding: 14px 18px; }
+    .tab-content.active { display: block; }
+    .section { margin-bottom: 14px; }
+    .section__label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: #66c0f4; margin-bottom: 10px; }
+    .status { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 4px; background: #0a0e14; border: 1px solid rgba(102,192,244,.1); }
+    .status__dot { width: 8px; height: 8px; border-radius: 50%; background: #556; flex-shrink: 0; }
+    .status--connected .status__dot { background: #3ecf8e; box-shadow: 0 0 6px rgba(62,207,142,.4); animation: pulse-dot 2s ease-in-out infinite; }
+    .status__text { flex: 1; font-size: 11px; color: #556; }
+    .status--connected .status__text { color: #3ecf8e; }
+    .prices-bar { margin-top: 8px; padding: 7px 12px; border-radius: 4px; background: #0a0e14; border: 1px solid rgba(102,192,244,.1); display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .prices-bar__dot { width: 6px; height: 6px; border-radius: 50%; background: #556; flex-shrink: 0; }
+    .prices-bar--ok .prices-bar__dot { background: #3ecf8e; }
+    .prices-bar--loading .prices-bar__dot { background: #e8a832; animation: pulse-dot 0.8s ease-in-out infinite; }
+    .prices-bar--error .prices-bar__dot { background: #e74c3c; }
+    .prices-bar__text { flex: 1; color: #556; }
+    .prices-bar--ok .prices-bar__text { color: #3ecf8e; }
+    .prices-bar--error .prices-bar__text { color: #e74c3c; }
+    .scan-toggle { width: 100%; margin-top: 10px; padding: 10px; border-radius: 4px; border: 1px solid rgba(102,192,244,.15); background: #0a0e14; color: #556; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: .04em; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; }
+    .scan-toggle--off:hover { border-color: #3ecf8e; color: #3ecf8e; }
+    .scan-toggle--on { background: rgba(62,207,142,.08); border-color: #3ecf8e; color: #3ecf8e; animation: pulse-scan 2s ease-in-out infinite; }
+    .field { margin-bottom: 10px; }
+    .field__label { font-size: 11px; color: #8ba3b8; margin-bottom: 4px; display: block; }
+    .field__input { width: 100%; background: #0a0e14; border: 1px solid rgba(102,192,244,.15); border-radius: 4px; color: #c7d5e0; font-family: inherit; font-size: 12px; padding: 7px 10px; outline: none; transition: border-color 0.15s; }
+    .field__input:focus { border-color: #66c0f4; }
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+    .slider-row input[type="range"] { flex: 1; -webkit-appearance: none; height: 4px; border-radius: 2px; background: #1e2d3d; outline: none; }
+    .slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #66c0f4; cursor: pointer; }
+    .slider-value { font-size: 14px; font-weight: 700; color: #3ecf8e; min-width: 40px; text-align: right; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .toggle-row__label { font-size: 11px; color: #c7d5e0; }
+    .toggle { position: relative; width: 36px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle__slider { position: absolute; inset: 0; background: #1e2d3d; border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+    .toggle__slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #556; border-radius: 50%; transition: transform 0.2s, background 0.2s; }
+    .toggle input:checked + .toggle__slider { background: rgba(102,192,244,.3); }
+    .toggle input:checked + .toggle__slider::before { transform: translateX(16px); background: #66c0f4; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .stat { background: #0a0e14; border: 1px solid rgba(102,192,244,.1); border-radius: 4px; padding: 8px; text-align: center; }
+    .stat__val { font-size: 14px; font-weight: 700; color: #c7d5e0; }
+    .stat__key { font-size: 9px; color: #556; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+    .btn { padding: 8px; border-radius: 4px; border: 1px solid rgba(102,192,244,.15); background: #0a0e14; color: #8ba3b8; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; letter-spacing: .03em; transition: all 0.15s; }
+    .btn:hover { border-color: #66c0f4; color: #66c0f4; }
+    .btn--primary { background: #66c0f4; border-color: #66c0f4; color: #0d1b2a; font-weight: 700; }
+    .btn--primary:hover { background: #4fa8d8; }
+    .btn--green { background: rgba(62,207,142,.08); border-color: #3ecf8e; color: #3ecf8e; }
+    .btn--green:hover { background: rgba(62,207,142,.15); }
+    .btn-row { display: flex; gap: 6px; }
+    .btn-row .btn { flex: 1; }
+    .save-msg { font-size: 10px; color: #3ecf8e; text-align: center; height: 14px; margin-top: 6px; transition: opacity 0.4s; }
+    .filter-grid { display: flex; flex-direction: column; gap: 4px; }
+    .filter-grid .toggle-row { padding: 2px 0; }
+    .footer { padding: 10px 18px; font-size: 10px; color: #334; text-align: center; border-top: 1px solid rgba(255,255,255,.04); }
+    @keyframes pulse-dot { 0%,100%{opacity:1}50%{opacity:0.4} }
+    @keyframes pulse-scan { 0%,100%{box-shadow:0 0 8px rgba(62,207,142,0.15)}50%{box-shadow:0 0 18px rgba(62,207,142,0.4)} }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="header__logo">NETHER<span>BLADE</span></div>
+  <span class="header__sub">v1.0</span>
+</div>
+<div class="tabs">
+  <div class="tab active" data-tab="scanner">Scanner</div>
+  <div class="tab" data-tab="settings">Settings</div>
+  <div class="tab" data-tab="filters">Filters</div>
+</div>
+<div class="tab-content active" id="tab-scanner">
+  <div class="section">
+    <div id="status" class="status"><div class="status__dot"></div><div class="status__text">Connecting…</div></div>
+    <div id="pricesBar" class="prices-bar"><div class="prices-bar__dot"></div><div class="prices-bar__text">Loading prices…</div></div>
+    <button id="scanToggleBtn" class="scan-toggle scan-toggle--off"><span id="scanIcon">▶</span><span id="scanLabel">Start scanning</span></button>
+  </div>
+  <div class="section">
+    <div class="section__label">Deal Threshold</div>
+    <div class="slider-row"><input id="threshold" type="range" min="5" max="60" step="1" value="10" /><span class="slider-value"><span id="thresholdVal">10</span>%</span></div>
+    <div style="margin-top:10px;"><div class="toggle-row"><span class="toggle-row__label">Sound alert on deal</span><label class="toggle"><input id="soundToggle" type="checkbox" checked /><span class="toggle__slider"></span></label></div></div>
+  </div>
+  <div class="section">
+    <div class="stats">
+      <div class="stat"><div class="stat__val" id="stat-prices">0</div><div class="stat__key">Prices</div></div>
+      <div class="stat"><div class="stat__val" id="stat-age">–</div><div class="stat__key">Age</div></div>
+      <div class="stat"><div class="stat__val" id="stat-conn">–</div><div class="stat__key">Status</div></div>
+    </div>
+  </div>
+  <div class="btn-row"><button class="btn" id="reconnectBtn">Reconnect</button><button class="btn btn--green" id="reloadPricesBtn">↻ Reload</button><button class="btn" id="testSoundBtn">🔊 Test</button></div>
+  <div style="margin-top:6px;"><button class="btn" id="historyBtn" style="width:100%">📋 View deal history</button></div>
+</div>
+<div class="tab-content" id="tab-settings">
+  <div class="section">
+    <div class="section__label">API Keys</div>
+    <div class="field"><label class="field__label">CSGOEmpire API Key</label><input id="empireKey" class="field__input" type="password" placeholder="Empire API key…" /><div style="font-size:10px;color:#445;margin-top:3px">Get at <a href="https://csgoempire.com/trading/apikey" target="_blank" style="color:#66c0f4;text-decoration:none">csgoempire.com/trading/apikey</a></div></div>
+    <div class="field"><label class="field__label">PricEmpire API Key</label><input id="pricempireKey" class="field__input" type="password" placeholder="PricEmpire API key…" /><div style="font-size:10px;color:#445;margin-top:3px">Get at <a href="https://pricempire.com/settings/developer" target="_blank" style="color:#66c0f4;text-decoration:none">pricempire.com/settings/developer</a></div></div>
+    <div class="field"><label class="field__label">CSFloat API Key <span style="color:#556">(optional)</span></label><input id="csfloatKey" class="field__input" type="password" placeholder="CSFloat API key…" /><div style="font-size:10px;color:#445;margin-top:3px">Get at <a href="https://csfloat.com/profile" target="_blank" style="color:#66c0f4;text-decoration:none">csfloat.com/profile</a> &gt; Developers tab</div></div>
+  </div>
+  <button class="btn btn--primary" id="saveBtn" style="width:100%">Save API Keys</button>
+  <div class="save-msg" id="saveMsg"></div>
+</div>
+<div class="tab-content" id="tab-filters">
+  <div class="section">
+    <div class="section__label">Item Filters <span style="font-size:9px;color:#556;font-weight:400;text-transform:none;letter-spacing:0">(live)</span></div>
+    <div class="filter-grid">
+      <div class="toggle-row"><span class="toggle-row__label">Show Stickers</span><label class="toggle"><input class="live-filter" id="filterStickers" type="checkbox" data-key="filterStickers" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Graffiti</span><label class="toggle"><input class="live-filter" id="filterGraffiti" type="checkbox" data-key="filterGraffiti" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Packages</span><label class="toggle"><input class="live-filter" id="filterPackages" type="checkbox" data-key="filterPackages" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Pins</span><label class="toggle"><input class="live-filter" id="filterPins" type="checkbox" data-key="filterPins" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Music Kits</span><label class="toggle"><input class="live-filter" id="filterMusicKits" type="checkbox" data-key="filterMusicKits" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Patches</span><label class="toggle"><input class="live-filter" id="filterPatches" type="checkbox" data-key="filterPatches" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Charms</span><label class="toggle"><input class="live-filter" id="filterCharms" type="checkbox" data-key="filterCharms" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show Cases</span><label class="toggle"><input class="live-filter" id="filterCases" type="checkbox" data-key="filterCases" /><span class="toggle__slider"></span></label></div>
+      <div class="toggle-row"><span class="toggle-row__label">Show StatTrak™ Knives</span><label class="toggle"><input class="live-filter" id="filterStatTrakKnives" type="checkbox" data-key="filterStatTrakKnives" /><span class="toggle__slider"></span></label></div>
+    </div>
+  </div>
+</div>
+<div class="footer">Nether Blade · rftwlk.com</div>
+<script src="popup.js"></script>
+</body>
+</html>

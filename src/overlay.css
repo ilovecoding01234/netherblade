@@ -1,0 +1,224 @@
+/* Nether Blade Overlay v2.0 – Nether Blade Theme */
+:root {
+  --es-bg: #0f1923; --es-surface: #0a0e14; --es-border: rgba(102,192,244,.1);
+  --es-text: #c7d5e0; --es-muted: #556;
+  --es-green: #3ecf8e; --es-yellow: #e8a832;
+  --es-red: #e74c3c; --es-fire: #ff6b35;
+  --es-accent: #66c0f4; --es-gold: #e8a832;
+  --es-font: 'Segoe UI', Arial, sans-serif;
+}
+
+/* ── Badges ── */
+.es-badge {
+  position: absolute; top: 4px; right: 4px;
+  display: flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 4px;
+  font-family: var(--es-font); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.02em; z-index: 999; pointer-events: none;
+  backdrop-filter: blur(6px); white-space: nowrap;
+  border: 1px solid transparent;
+}
+.es-badge--fire   { background: rgba(255,107,53,0.2); border-color: #ff6b35; color: #ff6b35; animation: es-pulse-fire 1.4s ease-in-out infinite; }
+.es-badge--great  { background: rgba(62,207,142,0.15); border-color: var(--es-green); color: var(--es-green); box-shadow: 0 0 8px rgba(62,207,142,0.3); }
+.es-badge--good   { background: rgba(62,207,142,0.08); border-color: var(--es-green); color: var(--es-green); }
+.es-badge--ok     { background: rgba(232,168,50,0.1); border-color: var(--es-yellow); color: var(--es-yellow); }
+.es-badge--expensive { background: rgba(231,76,60,0.08); border-color: var(--es-red); color: var(--es-red); opacity: 0.7; }
+.es-b-label { font-size: 9px; letter-spacing: 0.05em; opacity: 0.9; }
+
+/* ── Feed Panel ── */
+#es-feed {
+  position: fixed; bottom: 0; right: 20px; width: 780px;
+  background: var(--es-bg); border: 1px solid var(--es-border);
+  border-bottom: none; border-radius: 6px 6px 0 0;
+  z-index: 999999; font-family: var(--es-font); font-size: 11px;
+  color: var(--es-text); box-shadow: 0 -4px 24px rgba(0,0,0,0.5);
+}
+.es-feed__header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; background: var(--es-surface);
+  border-bottom: 1px solid var(--es-border); border-radius: 6px 6px 0 0;
+  font-size: 11px; font-weight: 700; color: var(--es-text);
+}
+.es-feed__header span:first-child { flex: 1; }
+.es-feed__count {
+  background: rgba(102,192,244,.08); border-radius: 10px; border: 1px solid var(--es-border);
+  padding: 1px 8px; font-size: 10px; color: var(--es-muted);
+}
+.es-feed__btn {
+  background: none; border: none; color: var(--es-muted);
+  cursor: pointer; font-size: 10px; padding: 0;
+}
+.es-feed__body {
+  max-height: 260px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(102,192,244,.15) transparent;
+}
+.es-feed__empty { padding: 16px; text-align: center; color: var(--es-muted); font-size: 10px; }
+.es-feed__row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-bottom: 1px solid rgba(102,192,244,.04);
+  transition: background 0.15s;
+}
+.es-feed__row:hover { background: rgba(102,192,244,.03); }
+.es-feed__row--deal { background: rgba(62,207,142,.04); border-left: 2px solid var(--es-green); }
+.es-feed__row--deal:hover { background: rgba(62,207,142,.08); }
+.es-feed__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; min-width: 0; }
+.es-feed__nums { display: flex; align-items: center; gap: 4px; font-size: 10px; flex-shrink: 0; }
+.es-feed__empire-label { font-size: 9px; color: var(--es-muted); opacity: 0.6; text-transform: uppercase; letter-spacing: 0.04em; }
+.es-feed__empire { color: var(--es-muted); font-weight: 600; }
+.es-feed__sep { color: rgba(102,192,244,.15); font-size: 8px; margin: 0 2px; }
+.es-feed__price-tag {
+  padding: 1px 5px; border-radius: 3px;
+  font-weight: 700; font-size: 10px;
+  background: rgba(62,207,142,.08); color: var(--es-green);
+  border: 1px solid rgba(62,207,142,.2);
+}
+.es-feed__price-tag--skins {
+  background: rgba(102,192,244,.08); color: var(--es-accent);
+  border: 1px solid rgba(102,192,244,.2);
+}
+.es-feed__price-tag--empire {
+  background: rgba(232,168,50,.1); color: var(--es-gold);
+  border: 1px solid rgba(232,168,50,.3);
+  font-weight: 700;
+}
+.es-feed__pct { font-size: 10px; font-weight: 700; min-width: 55px; text-align: right; color: var(--es-muted); }
+.es-pct--deal { color: var(--es-green); }
+.es-pct--ok   { color: var(--es-yellow); }
+.es-pct--over { color: var(--es-red); opacity: 0.6; }
+
+/* ── Toast ── */
+#es-toast-container {
+  position: fixed; bottom: 16px; left: 16px; z-index: 9999999;
+  display: flex; flex-direction: column-reverse; flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  gap: 10px; max-height: calc(100vh - 32px); pointer-events: none;
+}
+.es-toast {
+  pointer-events: all;
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--es-bg); border: 1px solid var(--es-fire);
+  border-radius: 8px; padding: 16px 18px; width: 400px;
+  font-family: var(--es-font); color: var(--es-text);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7), 0 0 20px rgba(255,107,53,0.2);
+  animation: es-slide-in 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.es-toast--out { opacity: 0; transform: translateX(30px); }
+.es-toast__icon { font-size: 26px; flex-shrink: 0; margin-top: 2px; }
+.es-toast__body { flex: 1; min-width: 0; }
+.es-toast__title { font-size: 13px; font-weight: 700; color: var(--es-fire); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.es-toast__pct { font-size: 14px; font-weight: 800; }
+.es-toast__pct--deal { color: var(--es-green); }
+.es-toast__pct--ok   { color: var(--es-yellow); }
+.es-toast__name {
+  font-size: 12px; font-weight: 600; color: var(--es-text);
+  word-break: break-word; white-space: normal;
+  margin-bottom: 6px; line-height: 1.4;
+}
+.es-toast__prices { font-size: 11px; color: var(--es-muted); margin-bottom: 8px; }
+.es-toast__prices b { color: var(--es-text); }
+.es-toast__bar { height: 3px; background: rgba(102,192,244,.08); border-radius: 2px; overflow: hidden; }
+.es-toast__bar-fill { height: 100%; background: linear-gradient(90deg, var(--es-green), var(--es-fire)); border-radius: 2px; transition: width 0.5s ease; }
+.es-toast__close {
+  background: rgba(102,192,244,.05); border: 1px solid var(--es-border);
+  color: var(--es-muted); cursor: pointer; font-size: 12px;
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; margin-top: 2px;
+}
+.es-toast__close:hover { background: rgba(231,76,60,.1); border-color: var(--es-red); color: var(--es-red); }
+
+@keyframes es-pulse-fire { 0%,100%{box-shadow:0 0 6px rgba(255,107,53,0.25)}50%{box-shadow:0 0 16px rgba(255,107,53,0.6)} }
+@keyframes es-slide-in { from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)} }
+
+.es-feed__src { font-size: 9px; color: var(--es-muted); opacity: 0.7; }
+
+/* ── Profit Button ── */
+.es-profit-btn {
+  margin-top: 10px; width: 100%;
+  padding: 8px; border-radius: 4px;
+  border: 1px solid rgba(102,192,244,.25);
+  background: rgba(102,192,244,.06);
+  color: var(--es-accent); font-family: var(--es-font);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.03em;
+  transition: all 0.15s;
+}
+.es-profit-btn:hover { background: rgba(102,192,244,.12); border-color: var(--es-accent); }
+.es-profit-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Profit Card ── */
+.es-profit-card {
+  margin-top: 10px;
+  background: rgba(102,192,244,.03);
+  border: 1px solid var(--es-border);
+  border-radius: 6px; padding: 10px 12px; font-size: 11px;
+}
+.es-profit-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 3px 0; color: var(--es-text);
+}
+.es-profit-row--fee { opacity: 0.6; font-size: 10px; }
+.es-profit-row--total { opacity: 0.7; }
+.es-profit-row--result { font-weight: 700; font-size: 13px; padding-top: 6px; }
+.es-profit-label { color: var(--es-muted); }
+.es-profit-row--result .es-profit-label { color: inherit; }
+.es-profit-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.es-profit-final { font-size: 14px; font-weight: 800; }
+.es-profit-count { font-size: 9px; color: var(--es-muted); font-weight: 400; }
+.es-profit-divider { height: 1px; background: var(--es-border); margin: 6px 0; }
+.es-profit-row--breakeven {
+  margin-top: 6px; padding: 5px 8px;
+  background: rgba(232,168,50,.06);
+  border: 1px solid rgba(232,168,50,.2);
+  border-radius: 4px;
+}
+.es-profit-row--breakeven .es-profit-label { color: var(--es-gold); font-size: 10px; }
+.es-profit-breakeven { color: var(--es-gold); font-weight: 800; font-size: 13px; }
+
+/* ── Feed profit button ── */
+.es-feed__profit-btn {
+  background: none; border: 1px solid rgba(102,192,244,.2);
+  border-radius: 4px; color: var(--es-accent);
+  cursor: pointer; font-size: 10px; padding: 1px 5px;
+  flex-shrink: 0; transition: all 0.15s;
+}
+.es-feed__profit-btn:hover { background: rgba(102,192,244,.1); }
+.es-feed__profit-btn--hidden { display: none; }
+
+/* ── Feed profit expand ── */
+.es-feed__profit-expand {
+  padding: 8px 14px;
+  background: rgba(102,192,244,.02);
+  border-bottom: 1px solid rgba(102,192,244,.04);
+  font-size: 10px;
+}
+.es-feed__profit-expand .es-profit-card { margin-top: 0; font-size: 10px; }
+.es-feed__profit-expand .es-profit-row--result { font-size: 11px; }
+
+/* ── Sales History ── */
+.es-sales-header {
+  font-size: 10px; font-weight: 700;
+  color: var(--es-muted); letter-spacing: 0.04em;
+  text-transform: uppercase; margin: 4px 0 4px;
+}
+.es-sales-empty { font-style: italic; opacity: 0.5; font-weight: 400; text-transform: none; }
+.es-sale-row { display: flex; align-items: center; gap: 0; padding: 2px 0; font-size: 10px; }
+.es-sale-num { font-size: 9px; color: var(--es-muted); min-width: 22px; opacity: 0.6; }
+.es-sale-days { flex: 1; color: var(--es-muted); font-size: 10px; }
+.es-sale-price { font-weight: 700; font-size: 11px; min-width: 55px; text-align: right; }
+.es-sale-price--ok  { color: var(--es-green); }
+.es-sale-price--low { color: var(--es-red); }
+
+/* ── Empire direct link ── */
+.es-empire-link {
+  display: block; margin-top: 10px;
+  padding: 8px; border-radius: 4px;
+  border: 1px solid rgba(232,168,50,.3);
+  background: rgba(232,168,50,.06);
+  color: var(--es-gold); font-family: var(--es-font);
+  font-size: 11px; font-weight: 700;
+  text-align: center; text-decoration: none;
+  letter-spacing: 0.03em; transition: all 0.15s;
+}
+.es-empire-link:hover { background: rgba(232,168,50,.12); border-color: var(--es-gold); }
